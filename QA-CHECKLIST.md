@@ -52,6 +52,21 @@
 - `contrast-check.py` **26/26** — 새 색 없음(기존 muted/footer muted 쌍 재사용)
 - `qa-browser.py` **39/39** — 로컬 headless Chromium 실제 실행, 콘솔 오류 0 (실행 시 `LD_LIBRARY_PATH=/workspace/.tools/deps/usr/lib/x86_64-linux-gnu`, `PLAYWRIGHT_BROWSERS_PATH=/workspace/.tools/pw-browsers` 필요)
 
+## 0-D. 2026-12-17 변경 — 브랜드명 정식 확정(Document Desk)
+
+적용한 것
+- `Pickle-Muse 작업 공유` 시트 532~533행(`직원1`)·524행(`Gemini`) 요청으로 임시 표기를 정리했습니다. 대상은 `index.html`·`en.html`의 `<title>` 2곳과 헤더·footer 워드마크 4곳.
+- `<title>`: `… — Document Desk (가칭)` → `… — Document Desk` (한/영 동일).
+- 워드마크 보조문: `가칭 · 한국어 서류 길잡이` → `한국어 서류 길잡이`, `working name · Korean document guidance` → `Korean document guidance`. 브랜드명 줄기는 두 페이지 모두 `Document Desk` 그대로입니다.
+- 저장소 전체에서 `(가칭)`·`Working Title`·`working name` 잔존 **0건**(문서 포함, 본 기록 제외). 결제·원본 미접수, `noindex, nofollow`, 루트 사이트·`sitemap.xml` 미연결 상태는 변경 없음.
+- `page-test.mjs` §7 신설: 두 페이지의 `<title>` 고정 문자열, 헤더·footer 워드마크 2곳의 브랜드명(`Document Desk`)과 보조문, 배포 파일 5종(`index.html`·`en.html`·`app.js`·`routing.js`·`style.css`)의 임시 표기 0건을 단언합니다(기록 문서는 옛 표기를 인용하므로 제외).
+
+자동 테스트(2026-12-17 재실행, 로컬 빌드)
+- `routing-test.mjs` **5,616/5,616**
+- `page-test.mjs` **376/376** (357 → 376: 브랜드명 단언 19건 추가)
+- `contrast-check.py` **26/26** (색 변경 없음)
+- `qa-browser.py` **39/39** — 로컬 headless Chromium 실제 실행, 콘솔 오류 0
+
 | 항목 | 결과 | 확인 방법 |
 | --- | --- | --- |
 | 페이지 언어 `ko` 선언, 영어 구간 `lang="en"` | 통과 | `tests/page-test.mjs` §1·§2, 영어 링크·English 선택지에 `lang` 지정 |

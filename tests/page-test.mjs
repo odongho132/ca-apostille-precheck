@@ -446,6 +446,37 @@ section("6. No-collection privacy notice and submit wording");
   ok(/quoteClosed/.test(app), "app.js renders the closed quote intake as a sentence");
 }
 
+section("7. Brand name is final everywhere (no working-title marks)");
+{
+  const TAGLINE = { ko: "한국어 서류 길잡이", en: "Korean document guidance" };
+  const WORKING = /가\s*칭|working\s*(name|title)/i;
+  for (const p of PAGES) {
+    const { document, window } = boot(p.file);
+    eq(document.title, p.lang === "ko"
+      ? "캘리포니아 서류 아포스티유 사전검토 (한국 제출) — Document Desk"
+      : "California document apostille pre-check (for Korea) — Document Desk", `${p.lang}: <title> carries the bare brand name`);
+    ok(!WORKING.test(document.title), `${p.lang}: <title> has no working-title mark`);
+
+    const marks = Array.from(document.querySelectorAll(".wordmark"));
+    eq(marks.length, 2, `${p.lang}: header and footer wordmarks both present`);
+    for (const m of marks) {
+      const label = m.querySelector("span:not(.mark)");
+      const main = label.childNodes[0].textContent.trim();
+      const small = label.querySelector("small").textContent.trim();
+      eq(main, "Document Desk", `${p.lang}: wordmark shows exactly "Document Desk"`);
+      eq(small, TAGLINE[p.lang], `${p.lang}: wordmark tagline is "${TAGLINE[p.lang]}" (no working-title mark)`);
+    }
+    window.close();
+  }
+
+  // Shipped runtime files only; docs/notes may quote the old mark when recording the change.
+  const shipped = ["index.html", "en.html", "app.js", "routing.js", "style.css"];
+  for (const f of shipped) {
+    const text = fs.readFileSync(path.join(ROOT, f), "utf8");
+    ok(!WORKING.test(text), `${f}: no working-title mark left`);
+  }
+}
+
 console.log("\n================================================");
 console.log(`PASSED: ${passed}   FAILED: ${failures.length}`);
 if (failures.length) {
