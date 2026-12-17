@@ -1,0 +1,122 @@
+# 아포스티유 사전검토 — QA 기록 (공개 전)
+
+기준: 운영 설계 문서 `row 397`(공개 게이트)·`row 409`(접근성·모바일 체크리스트), 계약 `row 419`, 픽스처 `row 421·423`, 전수 검증 `row 425`, 교차검토 `row 496·498·499`.
+
+상태 표기
+- **통과** — 이번 로컬 빌드에서 실제로 확인함(방법 기록)
+- **보류** — 공개 전 사람이 실제 기기에서 확인해야 함
+- **해당 없음** — 이번 산출물 범위 밖
+
+공개 판정: **2026-12-17 GitHub Pages 배포 완료(noindex·비연결 상태).** 자리표시자 3종(사업자명·지원 연락처·시행일)은 반영됐고, 2026-12-17에 교차검토 게이트(Muse+Gemini)와 실브라우저 QA(Pickle)도 닫혔다. 남은 것은 동호 폰(iOS Safari·Android Chrome) 실기기 1회 확인이며, 그 전에는 루트 사이트·`sitemap.xml`에 연결하지 않고 `noindex`를 유지한다.
+
+## 0. 2026-12-17 변경 — 무수집 정적 공개용 교체문(498행)과 실브라우저 QA
+
+적용한 것
+- 개인정보 고지를 **수집 0 구현과 일치**하도록 교체: "이 사전검토는 입력하신 선택 항목을 서버로 보내거나 저장하지 않습니다…" / "This pre-check does not send or store your selections…" (Muse 498행 문안 그대로). 30일 보관·삭제 요청·폼·호스팅 업체·마케팅 조항은 삭제. 남은 자리표시자는 사업자명·지원 연락처·시행일 3종.
+- 결과 A에서 "담당자가 … 대조한 뒤에" 삭제. `[항목별 견적 받기]` 비활성 버튼을 없애고 **"견적 접수는 운영 준비가 끝나면 열립니다. 지금은 원본을 보내지 마세요."** 문장으로 대체(연락처 수집 약속 문구도 삭제).
+- "제출"→"확인": 버튼 `사전검토 확인 (결제 아님)` / `Check the pre-check (not a payment)`, FAQ 계약 문항, 히어로 고지.
+- FAQ 급행 답변: "먼저 알려 주세요" → **"기한이 촉박한 경우 이 경로를 이용하지 마세요."**
+- 번역·공증: FAQ·항목 안내·플래그에서 "별도 항목으로 견적" 약속을 제거하고 **"제공하지 않습니다. 제출 기관이 요구하면 별도로 준비하셔야 합니다."**
+- 실브라우저 QA에서 발견해 고친 결함: 영어 페이지에서 `.placeholder { white-space: nowrap }` 때문에 **320px·텍스트 200%에서 가로 스크롤(356px)**이 생겼다. `white-space: normal`, `.hero-grid`/`.precheck-grid` 자식 `min-width: 0`, `.price-note` `flex-wrap: wrap`, 유료 표 셀 `overflow-wrap: anywhere`로 고친 뒤 320px로 돌아왔다.
+
+자동 테스트(2026-12-17 재실행)
+- `routing-test.mjs` **5,616/5,616**
+- `page-test.mjs` **333/333** (294 → 333: 무수집 고지·견적 미개설·확인 문구·번호 없는 CTA 단언 추가)
+- `contrast-check.py` **26/26** (최저 4.71:1, 포커스 링 3.98:1)
+- `qa-browser.py` **39/39** — 로컬 headless Chromium(`chromium_headless_shell-1259`) 실제 실행
+
+## 0-B. 2026-12-17 변경 — 자리표시자 3종 확정 반영과 GitHub Pages 배포
+
+적용한 것
+- 사업자명 **오동호** / **Dongho Oh**, 지원 연락처 **odongho132@gmail.com**(개인 휴대폰 번호는 노출하지 않고 이메일만 기재), 시행일 **2026-12-17**. 개인정보 고지 하단과 footer 고지 두 곳(한/영 각 2곳) 모두 같은 형식으로 교체.
+- 개인정보 고지의 `.placeholder-note`("아래 [ ] 표시는… 공개하지 않습니다") 문단 삭제 — 공개 페이지에 남을 수 없는 검토용 안내.
+- 상단 `.build-bar`·footer의 "공개 전 · 미배포" 표기를 "검토용 빌드"로 정정(배포된 페이지가 미배포라고 말하지 않도록). `noindex, nofollow`는 유지.
+- `page-test.mjs` §6: 자리표시자 3종 고정 단언을 **확정값 단언**(이름·연락처·시행일이 고지와 footer에 있음) + **미치환 토큰 0건**(`[사업자명]`·`[Business name]`·`[ ]` 등) + `.placeholder` span 0개 + "공개 전/not published" 문구 0건으로 교체.
+
+자동 테스트(2026-12-17 재실행, 로컬 빌드)
+- `routing-test.mjs` **5,616/5,616**
+- `page-test.mjs` **347/347** (333 → 347: 확정값·잔존 토큰·게시 상태 단언 추가)
+- `contrast-check.py` **26/26** (최저 4.71:1, 포커스 링 3.98:1)
+- `qa-browser.py` **39/39** — 로컬 headless Chromium 실제 실행, 콘솔 오류 0
+
+## 1. 구조·언어 (row 409 §1)
+
+| 항목 | 결과 | 확인 방법 |
+| --- | --- | --- |
+| 페이지 언어 `ko` 선언, 영어 구간 `lang="en"` | 통과 | `tests/page-test.mjs` §1·§2, 영어 링크·English 선택지에 `lang` 지정 |
+| `h1` 1개, 제목 계층 건너뛰기 없음 | 통과 | `tests/page-test.mjs` §1 (h1 count = 1), 섹션 h2 → 카드/결과 h3 순서 |
+| 랜드마크(header/main/footer) + 본문 바로가기 | 통과 | `tests/page-test.mjs` §1, 실브라우저 첫 Tab이 스킵 링크(`qa-browser.py`) |
+| 하단 고지는 footer에 있고 본문에서도 도달 | 통과 | `#privacy` 개인정보 고지 섹션 + footer 고지 동시 제공 |
+| 링크 문구가 목적을 드러냄, 새 창 사전 고지 | 통과 | 외부 링크 2곳 모두 "(새 창)"/"(new window)" 표기, "여기" 없음 |
+
+## 2. 폼 (row 409 §2 · row 406 명세)
+
+| 항목 | 결과 | 확인 방법 |
+| --- | --- | --- |
+| 모든 입력에 보이는 label, 선택지는 fieldset/legend | 통과 | 7개 fieldset·legend, 26개 radio가 모두 `<label>` 안에 있음 (`page-test.mjs` §2) |
+| label 대용 placeholder 없음 | 통과 | 입력은 전부 radio 선택형, placeholder 자체가 없음 |
+| 필수 표시를 색이 아니라 텍스트로 | 통과 | legend에 "(필수)"/"(required)" 텍스트 |
+| 오류: 항목 옆 텍스트 + 상단 요약 + 포커스 이동 | 통과 | `page-test.mjs` §4(요약 heading 포커스, `fieldset.invalid` + `#err-*`), 실브라우저에서도 확인(`qa-browser.py` errors: focus moves to the summary) |
+| `aria-describedby`로 안내·오류 연결 | 통과 | 각 radiogroup이 `hint-*`·`err-*`를 참조 |
+| 자유입력 경고를 입력 전에 배치 | 통과 | 폼 좌측 최소수집 카드 + 각 항목 안내문 |
+| 확인 버튼 문구에 행위 범위 포함 | 통과 | "사전검토 확인 (결제 아님)" / "Check the pre-check (not a payment)" — 제출·전송을 함의하지 않음 (`page-test.mjs` §6) |
+| 결과 화면 포커스 이동, 색만으로 구분하지 않음 | 통과 | 실브라우저에서 결과 h2로 포커스, 결과 태그가 "결과 A/B/C" 텍스트 (`qa-browser.py`) |
+
+## 3. 시각·조작 (row 409 §3)
+
+| 항목 | 결과 | 확인 방법 |
+| --- | --- | --- |
+| 본문 대비 4.5:1, 큰 글자 3:1 | 통과 | `tests/contrast-check.py` — 26쌍 전부 기준 이상 (최저 4.71:1, 포커스 링 3.98:1) |
+| 포커스 표시가 배경과 구분·가려지지 않음 | 통과 | `:focus-visible` 3px `#b06a14` + offset, 실브라우저에서 제출 버튼 포커스 링 `solid 3px` 확인 |
+| 터치 대상 24×24px 이상 | 통과 | 선택지 min-height 44px, 버튼 48px, FAQ summary 44px |
+| 320px 가로 스크롤 없음 | 통과 | headless Chromium 실측: ko/en 320·390·1280 전부 `scrollWidth ≤ viewport`, 스크린샷 `tests/shots/*-320.png` |
+| 200% 확대에서 내용·기능 손실 없음 | 통과 | 1280 화면을 200% 확대한 상태(640 CSS px)에서 가로 스크롤 0, 스킵 링크·폼·비용표·고지 모두 존재. 텍스트만 200%로 키운 320px에서도 가로 스크롤 0·버튼 텍스트 잘림 0(영어판 결함 수정 후) — `qa-browser.py`, `*-zoom200.png`·`*-text200.png` |
+| 글자 크기 브라우저 설정 존중 | 통과 | `font-size` 전부 rem/%/clamp, `html` 고정 축소 없음, `html{font-size:200%}` 실측 통과 |
+
+## 4. 키보드·보조기술 (row 409 §4)
+
+| 항목 | 결과 | 확인 방법 |
+| --- | --- | --- |
+| 키보드만으로 전체 흐름 완료, 포커스 트랩 없음 | 통과 | headless Chromium: 첫 Tab → 스킵 링크, 라디오 26개 도달, Space로 선택, Enter로 결과 A 렌더, 포커스가 결과 h2로 이동. JS로 포커스를 가두는 코드 없음 (`qa-browser.py`) |
+| 동적 결과·오류 알림 방식 일관 | 통과 | `aria-live` 대신 **포커스 이동**으로 통일 (오류 요약 heading, 결과 h2). 중복 낭독 방지를 위해 `aria-live`는 쓰지 않음 |
+| 장식 아이콘 대체텍스트 비움 | 통과 | 워드마크 `mark`는 `aria-hidden="true"` |
+| 비용 표 머리글 연결 | 통과 | `<th scope="row">` + `<caption>` |
+| 확대·고정 헤더가 포커스를 가리지 않음 | 통과 | 결과 h2 상단 424px > 스티키 헤더 하단 162px(320px), 1280px도 동일 — `elementFromPoint`로 확인 |
+
+## 5. 모바일·성능 (row 409 §5)
+
+| 항목 | 결과 | 확인 방법 |
+| --- | --- | --- |
+| iOS Safari·Android Chrome 실기 | 보류 | 이 환경은 Linux headless Chromium만 실행 가능(실기기·WebKit 없음). 레이아웃·확대·키보드는 Chromium에서 통과했고, iOS 주소창·자동 확대·스크롤 동작은 공개 전 동호 폰에서 1회 확인 필요 |
+| 입력 시 자동 확대 막는 viewport 설정 금지 | 통과 | `maximum-scale`·`user-scalable=no` 없음 (`page-test.mjs` §1) |
+| 느린 연결에서 제목·비용 고지·확인 불가 상태가 먼저 읽힘 | 통과 | 핵심 문구가 정적 HTML에 있음(스크립트 미실행 상태에서도 표시) |
+| 스크립트 실패 시 결제·원본 안내로 오인될 문구 없음 | 통과 | `<noscript>` 안내 + routing.js 미로드 시 오류 카드만 표시, 페이지 어디에도 결제·원본 발송 지시 없음 |
+| 콘솔 오류 없음 | 통과 | 6개 뷰포트 + 200% 조합 전부 콘솔 clean (`qa-browser.py`) |
+
+## 6. 공개 게이트 (row 397 / row 417)
+
+| 게이트 | 결과 | 근거 |
+| --- | --- | --- |
+| 총액 표기 | 통과(문안·렌더링) | `$69`는 항상 "총액 아님", SOS `$20/건` 분리, 우편료 "실비·확정 전 합계 미표시". 결과 A 표에 합계 행 없음, B·C는 `$` 숫자 자체가 없음 (`page-test.mjs` §4, `qa-browser.py`). `$89` 문구는 페이지·스크립트에서 제거 |
+| 범위(유료 주문·결제·원본 수령 비활성) | 통과 | 결제 링크·반송 주소·주문 폼·파일 업로드 없음. 견적은 **버튼 없이 미개설 문장**으로만 안내하고 연락처를 받지 않음 (`page-test.mjs` §6, `qa-browser.py`) |
+| 접근성·모바일 | 통과(실기기 1건 보류) | §1~§5 참조. Chromium 320·390·1280, 200% 확대·200% 텍스트, 키보드 흐름 전부 통과. iOS/Android 실기기만 남음 |
+| 개인정보 고지 | 통과 | 무수집 구현과 일치하는 교체문 반영, 보관·삭제·제3자·폼 업체·마케팅 조항 삭제. 자리표시자 3종 확정 반영(오동호·odongho132@gmail.com·시행일 2026-12-17), 미치환 토큰 0건 (`page-test.mjs` §6) |
+| 링크 | 통과(내부) | 언어 전환·앵커 링크 동작, 외부 SOS 공식 링크 1종. 깨진 링크·`#` 임시 링크 없음 |
+| 교차검토 | 통과 | Muse 카피·개인정보·범위 판정(498행, 조건부 통과 4건 → 이번에 반영) + Gemini 검색·AIO 검수(499행). Orca 제외 확정에 따라 496행에서 재배정 |
+| 실브라우저 QA | 통과 | `qa-browser.py` 39/39 (Pickle 담당, 496행) |
+
+## 7. 라우팅 엔진 (row 419·421·423·425)
+
+`tests/routing-test.mjs` — **5,616개 단언 통과**
+
+- 전수 5,400조합: `A 240 · B 1,380 · C 3,780`, 겹침·빈틈 0. route를 정하는 90조합(A 4·B 23·C 63) 불변 확인.
+- 골든 픽스처 1~18 + row 423 정정 반영(`california` → `ca_state`/`ca_county_or_notary`) + 추가 2건(`ca_county_or_notary+certified_copy`, row 425 플래그 2건) 전부 기대값 일치.
+- row 425 공백 반영: A 240건 중 112건이 `deadline_unknown`/`extra_services_unknown` 플래그를 가짐(나머지 128건은 없음).
+- 거부: 필수 7항목 각각 누락, enum 밖 값 8종(`issuer=california` 포함), 금지 필드 12종(이름·이메일·전화·주소·문서 이미지·ID·여권번호·결제·자유입력) 전부 저장 없이 거부.
+- 출력 계약: `quote_cta`는 A에서만 true, `price_display`는 A만, `postage`·`total`은 항상 null, B/C는 `price_display=null`. `quote_cta`는 이제 "견적 미개설 안내 문장"을 띄우는 스위치로 쓰인다.
+
+## 8. 아직 남은 일 (공개 후)
+
+1. iOS Safari·Android Chrome 실기기에서 제출·오류·결과 화면 1회 확인(§5 보류) — 배포 URL <https://odongho132.github.io/ca-apostille-precheck/>.
+2. 실기기 확인 뒤 루트 사이트(`odongho132.github.io`)·`sitemap.xml` 연결과 `noindex` 해제 여부 결정. 결제·수집 활성화는 이번 작업에서도 하지 않았다.
+3. 운영 준비가 끝나면 견적 접수 경로를 열고, 그때 지원 연락처(현재 이메일만) 처리 방식을 다시 정한다.
