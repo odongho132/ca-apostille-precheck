@@ -314,6 +314,10 @@ footer a { color: #cfe6d8; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.86rem; }
 .footer-legal { border-top: 1px solid #2a3b34; margin-top: 16px; padding-top: 12px; font-size: 0.8rem; color: #a9bdb1; }
 .footer-legal p { margin: 0 0 4px; }
+/* Phone link in the contact lines keeps the muted legal tone (contrast pairs
+   already checked for muted text); underline alone marks it as tappable. */
+.field-note a, .footer-legal a { color: inherit; }
+.field-note a:hover, .footer-legal a:hover { color: inherit; text-decoration-thickness: 2px; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {

@@ -377,12 +377,16 @@ section("6. No-collection privacy notice and submit wording");
     ko: {
       name: "오동호",
       contact: "odongho132@gmail.com",
+      phone: "+1 310-714-7575",
+      tel: "tel:+13107147575",
       date: "시행일 2026-12-17",
       stale: ["[사업자명]", "[지원 연락처]", "[확정 후 기재]", "[ ]"]
     },
     en: {
       name: "Dongho Oh",
       contact: "odongho132@gmail.com",
+      phone: "+1 310-714-7575",
+      tel: "tel:+13107147575",
       date: "Effective 2026-12-17",
       stale: ["[Business name]", "[Support contact]", "[to be filled before publication]", "[ ]"]
     }
@@ -402,13 +406,22 @@ section("6. No-collection privacy notice and submit wording");
     eq(privEl.querySelectorAll(".placeholder-note").length, 0, `${p.lang}: pre-publication placeholder note removed from the notice`);
     ok(priv.indexOf(c.name) !== -1, `${p.lang}: privacy notice names the business (${c.name})`);
     ok(priv.indexOf(c.contact) !== -1, `${p.lang}: privacy notice gives the support contact (${c.contact})`);
+    ok(priv.indexOf(c.phone) !== -1, `${p.lang}: privacy notice gives the support phone (${c.phone})`);
     ok(priv.indexOf(c.date) !== -1, `${p.lang}: privacy notice states the effective date (${c.date})`);
 
     const bodyText = document.body.textContent;
     const staleLeft = c.stale.filter((t) => bodyText.indexOf(t) !== -1);
     eq(staleLeft.join(" | "), "", `${p.lang}: no unreplaced placeholder token left on the page`);
     const foot = document.querySelector(".footer-legal").textContent.replace(/\s+/g, " ");
-    ok(foot.indexOf(c.name) !== -1 && foot.indexOf(c.contact) !== -1 && foot.indexOf(c.date) !== -1, `${p.lang}: footer legal line carries business name, support contact and effective date`);
+    ok(foot.indexOf(c.name) !== -1 && foot.indexOf(c.contact) !== -1 && foot.indexOf(c.phone) !== -1 && foot.indexOf(c.date) !== -1, `${p.lang}: footer legal line carries business name, support contact, support phone and effective date`);
+
+    // The phone number is a working tel: link in both contact spots, and the
+    // address shown to the reader is the user's confirmed number.
+    const telLinks = Array.from(document.querySelectorAll('a[href^="tel:"]'));
+    eq(telLinks.length, 2, `${p.lang}: exactly two tel: links (privacy note + footer)`);
+    ok(telLinks.every((a) => a.getAttribute("href") === c.tel), `${p.lang}: tel: links point at ${c.tel}`);
+    ok(telLinks.every((a) => a.textContent.trim() === c.phone), `${p.lang}: tel: links display ${c.phone}`);
+    ok(telLinks.every((a) => privEl.contains(a) || document.querySelector(".footer-legal").contains(a)), `${p.lang}: tel: links sit inside the privacy note and footer legal line`);
     ok(!/공개 전|not published/i.test(bodyText), `${p.lang}: published page no longer calls itself unpublished`);
 
     const btn = document.getElementById("submit-btn");
