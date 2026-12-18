@@ -146,3 +146,14 @@
 1. iOS Safari·Android Chrome 실기기에서 제출·오류·결과 화면 1회 확인(§5 보류) — 배포 URL <https://odongho132.github.io/ca-apostille-precheck/>.
 2. 실기기 확인 뒤 루트 사이트(`odongho132.github.io`)·`sitemap.xml` 연결과 `noindex` 해제 여부 결정. 결제·수집 활성화는 이번 작업에서도 하지 않았다.
 3. 운영 준비가 끝나면 견적 접수 경로를 열고, 그때 지원 연락처(현재 이메일 + 휴대폰) 처리 방식을 다시 정한다.
+
+## 9. 2026-12-18 v3 무전송 케이스 코드·4열 운영판 구현 패킷 (624행 5단계)
+
+| 항목 | 결과 | 근거 |
+| --- | --- | --- |
+| ① 비용표 교체문 4줄 | 통과 | KO `$69 (파일럿 1건 기준) — 총액이 아닙니다` / `$20 (파일럿 1건 기준, 별도)`, EN `$69 (pilot: one document) — not the total` / `$20 (pilot: one document, separate)`. `per document`/`건` 단위 제거, 히어로·결과 패널·비용표 모두 통일 (`page-test.mjs` §8) |
+| ② 케이스 코드 v3 | 통과 | `AP<스키마><route><6자리>-<체크섬2자>`, 언어 제외 6항목, 36진법 2자 체크섬. 벡터 7건 일치·거부 8건 전부 null(체크섬 변조·route 위조·스키마 2·자리 범위 초과·자릿수 부족·빈 값·null·PII 주입), 전 조합 2,700건 왕복 무손실, 1자리 변조 16,200건 전수 거부, KO/EN 동일 코드 (`routing-test.mjs` §5, `page-test.mjs` §9) |
+| ③ 결과 패널 DOM 계약 | 통과 | `#result[data-result-panel]`. A+one만 비용표·견적 미개설 문구 표시. A+two_or_more·B·C는 패널 내 `.price-table` 0건·`$` 0건·견적 CTA 0건, 경계 문구 표시, 요약 코드는 생성. 선택 변경 시 패널·코드·비용표 즉시 초기화, 코드 생성 전 복사 버튼 비활성, 클릭 시에만 `clipboard.writeText` 1회 + 수동 복사 폴백 (`page-test.mjs` §9~§10, `qa-browser.py` 48/48) |
+| ④ 정적 감사 4종 | 통과 | KO/EN 각각 네트워크(fetch/XHR/sendBeacon/WebSocket/EventSource) 0, storage(localStorage/sessionStorage/indexedDB/document.cookie) 0, 로그·분석 인자(selections/case_code/caseCode/decode() 0, 클릭 핸들러 밖 clipboard.writeText 0, innerHTML 코드·선택값 0 (`static-audit.mjs`, `static-audit-2026-12-18.json`) |
+| ⑤ 공유 파일럿 운영판 4열 축소 | 통과(합성 연습 후 빈 상태) | 탭 1 헤더 `case_id | route | state | transition_at` 4열, `route` A/B/C·`state` received/needs_info/quote_drafted/out_of_scope 유효성 검사. `case_code`·해시·매핑 저장 없음. 합성 벡터로 등록·전이 연습 후 합성 행 삭제, 실제 데이터 0건(게이트 닫힘) |
+| 게이트 | 닫힘 유지 | 결제·원본 접수·자동 전송 없음. `noindex, nofollow` 유지, 루트 사이트·sitemap 미연결 유지 |

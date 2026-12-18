@@ -22,7 +22,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var DISCLAIMER_VERSION = "2026-12-17.1";
+  var DISCLAIMER_VERSION = "2026-12-18.1";
 
   var ENUMS = {
     issuer: ["ca_state", "ca_county_or_notary", "federal", "other_state", "korea", "unknown"],
@@ -46,6 +46,87 @@
 
   var SERVICE_FEE = 69;
   var SOS_FEE = 20;
+
+  /* ----- Case code v3 (spec rows 591-596, JS reference row 616) -----
+     Format: AP<schema 1><route A|B|C><6 selection digits>-<2-char checksum>.
+     Digit order: issuer, document_form, receiving_requirement_confirmed,
+     document_count, deadline_urgency, extra_services_needed. Language is left
+     out so the same selections give the same code on the Korean and English
+     pages. There is no free-text, name, contact, address or document-number
+     field in the format. The checksum only detects typos; it is not an
+     authentication or security signature. */
+  var CASE_RANGES = [6, 5, 3, 2, 3, 5];
+  var CASE_FIELDS = [
+    "issuer",
+    "document_form",
+    "receiving_requirement_confirmed",
+    "document_count",
+    "deadline_urgency",
+    "extra_services_needed"
+  ];
+  var BASE36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  function caseRouteOf(s) {
+    var i = s[0];
+    var f = s[1];
+    var r = s[2];
+    if ([2, 3, 4].indexOf(i) !== -1 || [2, 3].indexOf(f) !== -1) return "C";
+    if (i === 5 || f === 4 || r !== 0) return "B";
+    return "A";
+  }
+
+  function caseChecksum(p) {
+    var t = 0;
+    for (var i = 0; i < p.length; i++) t += (i + 1) * p.charCodeAt(i);
+    t %= 1296;
+    return BASE36[Math.floor(t / 36)] + BASE36[t % 36];
+  }
+
+  function encodeCaseCode(s) {
+    if (!Array.isArray(s) || s.length !== 6) return null;
+    for (var i = 0; i < 6; i++) {
+      if (!Number.isInteger(s[i]) || s[i] < 0 || s[i] >= CASE_RANGES[i]) return null;
+    }
+    var p = "1" + caseRouteOf(s) + s.join("");
+    return "AP" + p + "-" + caseChecksum(p);
+  }
+
+  function decodeCaseCode(code) {
+    if (typeof code !== "string") return null;
+    var m = /^AP(1)([ABC])(\d{6})-([0-9A-Z]{2})$/.exec(code);
+    if (!m) return null;
+    var s = m[3].split("").map(Number);
+    for (var i = 0; i < 6; i++) {
+      if (!Number.isInteger(s[i]) || s[i] < 0 || s[i] >= CASE_RANGES[i]) return null;
+    }
+    if (caseChecksum(m[1] + m[2] + m[3]) !== m[4]) return null;
+    if (caseRouteOf(s) !== m[2]) return null;
+    return { route: m[2], selections: s, pilotQuoteEligible: m[2] === "A" && s[3] === 0 };
+  }
+
+  function selectionIndices(input) {
+    if (!isPlainObject(input)) return null;
+    // Only the six coded selections (plus language, which is not coded) may be
+    // present. Any injected free-text or PII field is refused outright.
+    var keys = Object.keys(input);
+    for (var k = 0; k < keys.length; k++) {
+      if (keys[k] !== "language" && CASE_FIELDS.indexOf(keys[k]) === -1) return null;
+    }
+    var out = [];
+    for (var i = 0; i < CASE_FIELDS.length; i++) {
+      var field = CASE_FIELDS[i];
+      var idx = ENUMS[field].indexOf(input[field]);
+      if (idx === -1) return null;
+      out.push(idx);
+    }
+    return out;
+  }
+
+  function encodeSelections(input) {
+    var idx = selectionIndices(input);
+    if (!idx) return null;
+    return encodeCaseCode(idx);
+  }
 
   function isPlainObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -142,15 +223,18 @@
       selections[field] = input[field];
     });
 
-    var isEligible = route === "eligible_candidate";
+    // Pilot quote eligibility is derived, never encoded in the case code:
+    // only route A with one document. A + two_or_more keeps route A but shows
+    // no price display and no quote CTA, and creates no quote_state (rows 589-596).
+    var pilotEligible = route === "eligible_candidate" && input.document_count === "one";
 
     return {
       route: route,
       flags: flags,
       language: input.language,
       selections: selections,
-      quote_cta: isEligible,
-      price_display: isEligible
+      quote_cta: pilotEligible,
+      price_display: pilotEligible
         ? { service_fee: SERVICE_FEE, sos_fee: SOS_FEE, postage: null, total: null }
         : null,
       disclaimer_version: DISCLAIMER_VERSION
@@ -170,6 +254,14 @@
     SERVICE_FEE: SERVICE_FEE,
     SOS_FEE: SOS_FEE,
     DISCLAIMER_VERSION: DISCLAIMER_VERSION,
+    CASE_RANGES: CASE_RANGES,
+    CASE_FIELDS: CASE_FIELDS,
+    caseRouteOf: caseRouteOf,
+    caseChecksum: caseChecksum,
+    encodeCaseCode: encodeCaseCode,
+    decodeCaseCode: decodeCaseCode,
+    selectionIndices: selectionIndices,
+    encodeSelections: encodeSelections,
     validate: validate,
     classify: classify,
     selectionKey: selectionKey

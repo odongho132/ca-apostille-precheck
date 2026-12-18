@@ -1,0 +1,263 @@
+{
+ "passed": 48,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "ko 320px: no horizontal scroll",
+   "ok": true,
+   "detail": "320"
+  },
+  {
+   "name": "ko 320px: console clean",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "ko 390px: no horizontal scroll",
+   "ok": true,
+   "detail": "390"
+  },
+  {
+   "name": "ko 390px: console clean",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "ko 1280px: no horizontal scroll",
+   "ok": true,
+   "detail": "1280"
+  },
+  {
+   "name": "ko 1280px: console clean",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "en 320px: no horizontal scroll",
+   "ok": true,
+   "detail": "320"
+  },
+  {
+   "name": "en 320px: console clean",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "en 390px: no horizontal scroll",
+   "ok": true,
+   "detail": "390"
+  },
+  {
+   "name": "en 390px: console clean",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "en 1280px: no horizontal scroll",
+   "ok": true,
+   "detail": "1280"
+  },
+  {
+   "name": "en 1280px: console clean",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "ko 200%-zoom: no horizontal scroll at 640 CSS px (1280 screen)",
+   "ok": true,
+   "detail": "640"
+  },
+  {
+   "name": "ko 200%-zoom: skip link, form and fee table still present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "ko 200%-zoom: console clean",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "ko text-200%: no horizontal scroll at 320px",
+   "ok": true,
+   "detail": "320"
+  },
+  {
+   "name": "ko text-200%: no button or option text is clipped",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "ko text-200%: submit control still reachable and enabled",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "en 200%-zoom: no horizontal scroll at 640 CSS px (1280 screen)",
+   "ok": true,
+   "detail": "640"
+  },
+  {
+   "name": "en 200%-zoom: skip link, form and fee table still present",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "en 200%-zoom: console clean",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "en text-200%: no horizontal scroll at 320px",
+   "ok": true,
+   "detail": "320"
+  },
+  {
+   "name": "en text-200%: no button or option text is clipped",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "en text-200%: submit control still reachable and enabled",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "keyboard: first Tab reaches the skip link",
+   "ok": true,
+   "detail": "skip"
+  },
+  {
+   "name": "keyboard: 26 radios in the form are tabbable",
+   "ok": true,
+   "detail": "26"
+  },
+  {
+   "name": "keyboard: focus ring visible on the submit button",
+   "ok": true,
+   "detail": "solid 3px"
+  },
+  {
+   "name": "keyboard: Enter renders result A",
+   "ok": true,
+   "detail": "result-card a"
+  },
+  {
+   "name": "result: focus moved to the result heading",
+   "ok": true,
+   "detail": "H2"
+  },
+  {
+   "name": "result: no disabled quote control is rendered",
+   "ok": true,
+   "detail": "['코드 복사', '입력 다시 확인하기']"
+  },
+  {
+   "name": "result: quote intake is stated as closed in a sentence",
+   "ok": true,
+   "detail": "결과 A · 적격 후보\n\n캘리포니아 우편 경로를 검토할 수 있습니다\n\n아래 결과는 입력하신 선택 항목만으로 본 경로 안내입니다. 서류 실물을 확인한 확정 판정이 아니며, 발급 기관과 제출 기관의 요구에 따라 달라질 "
+  },
+  {
+   "name": "result: no contact-collection promise",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "result: case code vector AP1A000000-CZ rendered as text",
+   "ok": true,
+   "detail": "AP1A000000-CZ"
+  },
+  {
+   "name": "result: cost table uses pilot one-document wording",
+   "ok": true,
+   "detail": "우편료가 확정되기 전에는 합계 금액을 표시하지 않습니다.\n서비스비\t$69 (파일럿 1건 기준) — 총액이 아닙니다\n주무장관실 우편 수수료\t$20 (파일럿 1건 기준, 별도)\n우편료 (발송·반송)\t실비 별도 · 확정 전 합계 미표시\n번역·공증·급행\t제공하지 않음"
+  },
+  {
+   "name": "result: no network request on submit",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "result: nothing stored (localStorage / sessionStorage / cookie)",
+   "ok": true,
+   "detail": "{'local': 0, 'session': 0, 'cookie': ''}"
+  },
+  {
+   "name": "320px after result: no horizontal scroll",
+   "ok": true,
+   "detail": "320"
+  },
+  {
+   "name": "A+two: card stays route A with no price table and no $ in the result panel",
+   "ok": true,
+   "detail": "결과 A · 적격 후보\n\n캘리포니아 우편 경로를 검토할 수 있습니다\n\n아래 결과는 입력하신 선택 항목만으로 본 경로 안내입니다. 서류 실물을 확인한 확정 판정이 아니며, 발급 기관과 제출 기관의 요구에 따라 달라질 수 있습니다. 이 단계에서는 결제나 원본 발송을 받지 않습니다.\n\n입력하신 내용으로는 캘리포니아 주무장관실 우편 접수 경로가 후보입니다. 파일럿"
+  },
+  {
+   "name": "A+two: boundary sentence verbatim",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "A+two: summary code vector AP1A000100-D5 shown",
+   "ok": true,
+   "detail": "AP1A000100-D5"
+  },
+  {
+   "name": "A+two: console clean",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "A+two: selection change clears result panel and code immediately",
+   "ok": true,
+   "detail": "{'hidden': True, 'text': ''}"
+  },
+  {
+   "name": "errors: focus moves to the summary",
+   "ok": true,
+   "detail": "H2#"
+  },
+  {
+   "name": "errors: no result rendered",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "en-390-result-b: rendered",
+   "ok": true,
+   "detail": "result-card b"
+  },
+  {
+   "name": "en-390-result-b: no cost figure",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "en-390-result-c: rendered",
+   "ok": true,
+   "detail": "result-card c"
+  },
+  {
+   "name": "en-390-result-c: no cost figure",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "shots": [
+  "/workspace/products/ca-apostille-precheck/tests/shots/ko-320.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/ko-390.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/ko-1280.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/en-320.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/en-390.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/en-1280.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/ko-zoom200.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/ko-text200.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/en-zoom200.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/en-text200.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/ko-320-result-a.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/ko-390-result-a-two.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/ko-errors.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/en-390-result-b.png",
+  "/workspace/products/ca-apostille-precheck/tests/shots/en-390-result-c.png"
+ ]
+}

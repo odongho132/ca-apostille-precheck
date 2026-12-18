@@ -11,8 +11,12 @@
  *      plus the two fixtures added by row 425.
  *   3. Rejection cases: missing field, out-of-enum value (including `california`),
  *      forbidden field (PII / free text / payment), non-object payload.
- *   4. Output contract: quote_cta only on A, price_display only on A, postage/total null,
- *      no total or $89 anywhere, orthogonal flags, A-only unknown flags, determinism.
+ *   4. Output contract: quote_cta/price_display only on A+one (pilot eligible),
+ *      postage/total null, no total or $89 anywhere, orthogonal flags, A-only
+ *      unknown flags, determinism.
+ *   5. Case code v3: 7 spec vectors, 8 rejection cases, 2,700-combination
+ *      round-trip, 16,200 single-digit tamper rejections, KO/EN same code.
+ *   6. Pilot boundary: A+two_or_more has no quote_cta/price_display/quote_state.
  */
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -179,8 +183,9 @@ section("2. Golden fixtures (18 + 2)");
     const out = R.classify(f.in);
     eq(out.route, f.route, `fixture ${f.n}: route`);
     deep(out.flags, f.flags, `fixture ${f.n}: flags`);
-    eq(out.quote_cta, f.route === "eligible_candidate", `fixture ${f.n}: quote_cta only on eligible_candidate`);
-    if (f.route === "eligible_candidate") {
+    const pilotEligible = f.route === "eligible_candidate" && f.in.document_count === "one";
+    eq(out.quote_cta, pilotEligible, `fixture ${f.n}: quote_cta only on A+one (pilot eligible)`);
+    if (pilotEligible) {
       deep(out.price_display, { service_fee: 69, sos_fee: 20, postage: null, total: null }, `fixture ${f.n}: price_display with null postage and total`);
     } else {
       eq(out.price_display, null, `fixture ${f.n}: price_display null`);
@@ -303,6 +308,130 @@ section("4. Output contract");
   eq(ENUMS.issuer.join(","), "ca_state,ca_county_or_notary,federal,other_state,korea,unknown", "issuer enum matches the contract");
   eq(ENUMS.document_form.join(","), "certified_copy,notarized_original,plain_copy,informational_copy,unknown", "document_form enum matches the contract");
   eq(ENUMS.extra_services_needed.join(","), "none,translation,notarization,both,unknown", "extra_services enum matches the contract");
+}
+
+/* ================================================================
+   5. Case code v3 (rows 591-596, 616 reference implementation)
+   ================================================================ */
+section("5. Case code v3 — vectors, rejections, exhaustive round-trip");
+{
+  // Independent checksum helper so a code can be built that passes checksum
+  // but must still be refused for schema/range/route reasons.
+  const refChecksum = (p) => {
+    let t = 0;
+    for (let i = 0; i < p.length; i++) t += (i + 1) * p.charCodeAt(i);
+    t %= 1296;
+    const B = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    return B[Math.floor(t / 36)] + B[t % 36];
+  };
+
+  const VECTORS = [
+    { s: [0, 0, 0, 0, 0, 0], code: "AP1A000000-CZ", route: "A", eligible: true },
+    { s: [0, 0, 0, 1, 0, 0], code: "AP1A000100-D5", route: "A", eligible: false },
+    { s: [0, 0, 0, 0, 1, 1], code: "AP1A000011-DE", route: "A", eligible: true },
+    { s: [5, 0, 0, 0, 0, 0], code: "AP1B500000-DG", route: "B", eligible: false },
+    { s: [0, 0, 2, 0, 0, 0], code: "AP1B002000-DB", route: "B", eligible: false },
+    { s: [2, 0, 0, 0, 0, 0], code: "AP1C200000-D9", route: "C", eligible: false },
+    { s: [0, 2, 0, 0, 0, 0], code: "AP1C020000-DB", route: "C", eligible: false }
+  ];
+  for (const v of VECTORS) {
+    eq(R.encodeCaseCode(v.s), v.code, `vector ${v.code}: encode`);
+    deep(R.decodeCaseCode(v.code), { route: v.route, selections: v.s, pilotQuoteEligible: v.eligible }, `vector ${v.code}: decode`);
+  }
+
+  // Same selections on KO and EN produce the same code (language excluded).
+  for (const v of VECTORS) {
+    const obj = {};
+    R.CASE_FIELDS.forEach((f, i) => { obj[f] = ENUMS[f][v.s[i]]; });
+    const ko = Object.assign({ language: "ko" }, obj);
+    const en = Object.assign({ language: "en" }, obj);
+    eq(R.encodeSelections(ko), v.code, `vector ${v.code}: encodeSelections KO`);
+    eq(R.encodeSelections(en), v.code, `vector ${v.code}: encodeSelections EN matches KO`);
+  }
+
+  // 8 rejection cases from the spec / reference run.
+  const REJECTS = [
+    ["checksum tamper (AP1A000001-CZ)", "AP1A000001-CZ"],
+    ["route forgery (AP1A200000-D5)", "AP1A200000-D5"],
+    ["checksum 1-char tamper", "AP1A000000-CY"],
+    ["schema 2", "AP2A000000-" + refChecksum("2A000000")],
+    ["digit out of range (count=2)", "AP1A000200-" + refChecksum("1A000200")],
+    ["digit out of range (form=5)", "AP1A050000-" + refChecksum("1A050000")],
+    ["too few digits", "AP1A00000-" + refChecksum("1A00000")],
+    ["empty", ""],
+    ["null", null],
+    ["PII suffix injected", "AP1A000000-CZ|name=Hong"]
+  ];
+  for (const [name, code] of REJECTS) {
+    eq(R.decodeCaseCode(code), null, `reject: ${name}`);
+  }
+  eq(refChecksum("1A000001"), "D7", "tamper reference checksum is D7");
+  eq(refChecksum("1A200000"), "D5", "route-forgery checksum is valid D5");
+
+  // encode refuses bad input and injected fields.
+  eq(R.encodeCaseCode(null), null, "encode rejects null");
+  eq(R.encodeCaseCode([0, 0, 0, 0, 0]), null, "encode rejects 5 digits");
+  eq(R.encodeCaseCode([0, 0, 0, 0, 0, 9]), null, "encode rejects out-of-range digit");
+  eq(R.encodeSelections(Object.assign({}, selections(), { name: "Hong" })), null, "encodeSelections refuses injected PII field");
+
+  // Exhaustive round-trip: all 2,700 six-field combinations.
+  const RANGES = R.CASE_RANGES;
+  let total = 0;
+  const routeCount = { A: 0, B: 0, C: 0 };
+  let eligibleCount = 0;
+  let roundtripFail = 0;
+  let routeMismatch = 0;
+  let eligibleMismatch = 0;
+  let langMismatch = 0;
+  let mutTotal = 0;
+  let mutAccepted = 0;
+  const LANG = { A: "eligible_candidate", B: "need_info", C: "excluded" };
+  for (let i = 0; i < RANGES[0]; i++)
+    for (let f = 0; f < RANGES[1]; f++)
+      for (let r = 0; r < RANGES[2]; r++)
+        for (let c = 0; c < RANGES[3]; c++)
+          for (let u = 0; u < RANGES[4]; u++)
+            for (let e = 0; e < RANGES[5]; e++) {
+              const s = [i, f, r, c, u, e];
+              const code = R.encodeCaseCode(s);
+              total++;
+              const d = R.decodeCaseCode(code);
+              if (!d || JSON.stringify(d.selections) !== JSON.stringify(s) || code.length !== 13) roundtripFail++;
+              const routeChar = R.caseRouteOf(s);
+              if (!d || d.route !== routeChar) routeMismatch++;
+              if (d) routeCount[d.route]++;
+              const expectedEligible = routeChar === "A" && c === 0;
+              if (d && d.pilotQuoteEligible !== expectedEligible) eligibleMismatch++;
+              if (expectedEligible) eligibleCount++;
+              // Same six selections in KO and EN -> same code, same classify route.
+              const obj = {};
+              R.CASE_FIELDS.forEach((field, idx) => { obj[field] = ENUMS[field][s[idx]]; });
+              const koCode = R.encodeSelections(Object.assign({ language: "ko" }, obj));
+              const enCode = R.encodeSelections(Object.assign({ language: "en" }, obj));
+              if (koCode !== code || enCode !== code) langMismatch++;
+              const out = R.classify(Object.assign({ language: "ko" }, obj));
+              if (out.route !== LANG[routeChar]) routeMismatch++;
+              if (out.quote_cta !== expectedEligible) eligibleMismatch++;
+              if ((out.price_display !== null) !== expectedEligible) eligibleMismatch++;
+              if (Object.prototype.hasOwnProperty.call(out, "quote_state")) eligibleMismatch++;
+              // Single-digit tamper: change one digit, keep route letter and checksum.
+              for (let pos = 0; pos < 6; pos++) {
+                const s2 = s.slice();
+                s2[pos] = (s2[pos] + 1) % RANGES[pos];
+                const mutated = "AP1" + routeChar + s2.join("") + "-" + code.slice(-2);
+                mutTotal++;
+                if (R.decodeCaseCode(mutated) !== null) mutAccepted++;
+              }
+            }
+  eq(total, 2700, "2,700 six-field combinations swept");
+  eq(roundtripFail, 0, "all 2,700 codes round-trip losslessly");
+  eq(routeMismatch, 0, "case code route matches classify route for all 2,700");
+  eq(eligibleMismatch, 0, "pilot eligibility matches A+one for all combinations (no quote_state key)");
+  eq(langMismatch, 0, "KO and EN selections encode to the same code (2,700)");
+  deep(routeCount, { A: 120, B: 690, C: 1890 }, "route distribution A120 / B690 / C1890");
+  eq(eligibleCount, 60, "pilot-eligible A+one combinations = 60");
+  eq(mutTotal, 16200, "16,200 single-digit tamper cases checked");
+  eq(mutAccepted, 0, "every single-digit tamper is rejected");
 }
 
 console.log("\n================================================");

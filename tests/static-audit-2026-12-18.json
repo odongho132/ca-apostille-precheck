@@ -1,0 +1,99 @@
+{
+  "audit": "ca-apostille-precheck static audit (4 forbidden pattern groups)",
+  "ko": {
+    "label": "KO",
+    "page": "index.html",
+    "inlineScripts": 0,
+    "scriptsAudited": [
+      "routing.js",
+      "app.js"
+    ],
+    "remoteScripts": [],
+    "network": {
+      "fetch": 0,
+      "XMLHttpRequest": 0,
+      "sendBeacon": 0,
+      "WebSocket": 0,
+      "EventSource": 0,
+      "total": 0
+    },
+    "storage": {
+      "localStorage": 0,
+      "sessionStorage": 0,
+      "indexedDB": 0,
+      "document.cookie": 0,
+      "total": 0
+    },
+    "logArgs": {
+      "callsChecked": 1,
+      "violations": 0,
+      "calls": [
+        {
+          "name": "umami.track",
+          "arg": "name",
+          "sensitive": false
+        }
+      ]
+    },
+    "clipboard": {
+      "writeText": 1,
+      "insideClickHandler": 1,
+      "outsideClickHandler": 0
+    },
+    "innerHTML": {
+      "assignments": 0,
+      "withCodeOrSelections": 0
+    },
+    "rawHasWriteText": true,
+    "pass": true
+  },
+  "en": {
+    "label": "EN",
+    "page": "en.html",
+    "inlineScripts": 0,
+    "scriptsAudited": [
+      "routing.js",
+      "app.js"
+    ],
+    "remoteScripts": [],
+    "network": {
+      "fetch": 0,
+      "XMLHttpRequest": 0,
+      "sendBeacon": 0,
+      "WebSocket": 0,
+      "EventSource": 0,
+      "total": 0
+    },
+    "storage": {
+      "localStorage": 0,
+      "sessionStorage": 0,
+      "indexedDB": 0,
+      "document.cookie": 0,
+      "total": 0
+    },
+    "logArgs": {
+      "callsChecked": 1,
+      "violations": 0,
+      "calls": [
+        {
+          "name": "umami.track",
+          "arg": "name",
+          "sensitive": false
+        }
+      ]
+    },
+    "clipboard": {
+      "writeText": 1,
+      "insideClickHandler": 1,
+      "outsideClickHandler": 0
+    },
+    "innerHTML": {
+      "assignments": 0,
+      "withCodeOrSelections": 0
+    },
+    "rawHasWriteText": true,
+    "pass": true
+  },
+  "pass": true
+}
+STATIC AUDIT PASSED: all forbidden patterns are 0 for KO and EN

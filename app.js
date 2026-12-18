@@ -125,14 +125,14 @@
 
   var FLAG_TEXT = {
     ko: {
-      multi_document: "문서 2건 이상 — 견적에서 건별로 따로 산정하며 $69를 자동 합산하지 않습니다.",
+      multi_document: "문서 2건 이상 — 파일럿은 서류 1건 기준입니다. 복수 문서는 별도 확인 후 가능 여부를 안내합니다.",
       urgent: "촉박한 기한 — 처리 기간을 보장하지 않고 급행도 제공하지 않습니다.",
       extra_services: "번역·공증 — 제공하지 않습니다. 제출 기관이 요구하면 별도로 준비하셔야 합니다.",
       deadline_unknown: "기한 미확인 — 견적 단계에서 확인하며 처리 기간은 보장되지 않습니다.",
       extra_services_unknown: "번역·공증 필요 여부 미확인 — 제공하지 않는 항목이므로 제출 기관에 직접 확인하세요."
     },
     en: {
-      multi_document: "Two or more documents — priced per document in a quote; $69 is never multiplied automatically.",
+      multi_document: "Two or more documents — the pilot covers one document; multiple documents require separate confirmation before any quote.",
       urgent: "Tight deadline — processing time is not guaranteed and expedited handling is not offered.",
       extra_services: "Translation or notarization — not offered. If the receiving institution requires it, you will need to arrange it separately.",
       deadline_unknown: "Deadline unknown — confirmed at the quote stage; processing time is not guaranteed.",
@@ -146,7 +146,8 @@
       a: {
         tag: "결과 A · 적격 후보",
         title: "캘리포니아 우편 경로를 검토할 수 있습니다",
-        body: "입력하신 내용으로는 캘리포니아 주무장관실 우편 접수 경로가 후보입니다. 이 결과는 선택 항목만으로 본 경로 안내이며, 발급 형태와 제출 기관 요구에 따라 달라질 수 있습니다. 예상 비용은 서비스비 $69와 주무장관실 수수료 $20, 그리고 실제 우편료로 구성되며, 우편료가 확정되기 전에는 합계를 표시하지 않습니다. $69는 총액이 아닙니다. 번역·공증·급행은 제공하지 않습니다.",
+        body: "입력하신 내용으로는 캘리포니아 주무장관실 우편 접수 경로가 후보입니다. 이 결과는 선택 항목만으로 본 경로 안내이며, 발급 형태와 제출 기관 요구에 따라 달라질 수 있습니다. 예상 비용은 서비스비 $69 (파일럿 1건 기준, 총액 아님), 주무장관실 우편 수수료 $20 (파일럿 1건 기준, 별도), 실제 우편료로 구성되며, 우편료가 확정되기 전에는 합계를 표시하지 않습니다. 번역·공증·급행은 제공하지 않습니다.",
+        boundaryBody: "입력하신 내용으로는 캘리포니아 주무장관실 우편 접수 경로가 후보입니다. 파일럿은 서류 1건 기준입니다. 복수 문서는 별도 확인 후 가능 여부를 안내합니다. 이 결과만으로 견적·계약이 성립하지 않습니다. 번역·공증·급행은 제공하지 않습니다.",
         quoteClosed: "견적 접수는 운영 준비가 끝나면 열립니다. 지금은 원본을 보내지 마세요.",
         review: "입력 다시 확인하기"
       },
@@ -166,12 +167,18 @@
       flagsTitle: "확인할 점",
       priceTitle: "예상 비용 구성",
       priceRows: [
-        ["서비스비", "$69 (총액 아님)"],
-        ["주무장관실 우편 수수료", "$20 / 건 (별도)"],
+        ["서비스비", "$69 (파일럿 1건 기준) — 총액이 아닙니다"],
+        ["주무장관실 우편 수수료", "$20 (파일럿 1건 기준, 별도)"],
         ["우편료 (발송·반송)", "실비 별도 · 확정 전 합계 미표시"],
         ["번역·공증·급행", "제공하지 않음"]
       ],
       priceCaption: "우편료가 확정되기 전에는 합계 금액을 표시하지 않습니다.",
+      codeTitle: "선택 요약 코드",
+      copyLabel: "코드 복사",
+      copyDone: "복사했습니다. 이 페이지는 코드를 자동으로 보내지 않습니다.",
+      copyFail: "자동 복사가 되지 않았습니다. 코드를 선택해 직접 복사해 주세요.",
+      codeNotice: "이 코드는 선택 요약이며 견적·계약·권한 증명이 아닙니다. 별도 채널로 직접 보내실 때만 전달되며, 이 페이지는 자동으로 보내지 않습니다.",
+      checksumNote: "코드 끝 2자리 체크섬은 오타 감지용일 뿐 인증이나 보안 서명이 아닙니다.",
       dup: "같은 선택으로 이미 결과를 만들었습니다. 같은 결과를 다시 보여 드리며 새 기록은 만들지 않았습니다.",
       scriptFail: "사전검토 계산 스크립트를 불러오지 못했습니다. 이 화면은 결제나 원본 접수를 받지 않으며, 페이지를 새로 고친 뒤 다시 시도해 주세요."
     },
@@ -180,7 +187,8 @@
       a: {
         tag: "Result A · Eligible candidate",
         title: "The California mail-in route may apply",
-        body: "Based on your selections, the California Secretary of State mail-in route is a possible path. This result is route guidance from your selections only; it may change with the document form and the receiving institution's requirements. Estimated cost consists of a $69 service fee, the $20 Secretary of State fee, and actual postage; no total is shown until postage is confirmed. $69 is not the total. Translation, notarization, and expedited handling are not offered.",
+        body: "Based on your selections, the California Secretary of State mail-in route is a possible path. This result is route guidance from your selections only; it may change with the document form and the receiving institution's requirements. Estimated cost consists of a $69 service fee (pilot: one document, not the total), a $20 Secretary of State mail fee (pilot: one document, separate), and actual postage; no total is shown until postage is confirmed. Translation, notarization, and expedited handling are not offered.",
+        boundaryBody: "Based on your selections, the California Secretary of State mail-in route is a possible path. The pilot covers one document. Multiple documents require separate confirmation before any quote. This result is not a quote or contract. Translation, notarization, and expedited handling are not offered.",
         quoteClosed: "Quote intake will open once operations are ready. Please do not send original documents yet.",
         review: "Review my selections"
       },
@@ -200,12 +208,18 @@
       flagsTitle: "What to note",
       priceTitle: "Estimated cost breakdown",
       priceRows: [
-        ["Service fee", "$69 (not the total)"],
-        ["Secretary of State mail fee", "$20 per document (separate)"],
+        ["Service fee", "$69 (pilot: one document) — not the total"],
+        ["Secretary of State mail fee", "$20 (pilot: one document, separate)"],
         ["Postage (outbound and return)", "Actual cost, separate · no total shown until confirmed"],
         ["Translation, notarization, expedited", "Not offered"]
       ],
       priceCaption: "No total is shown until postage is confirmed.",
+      codeTitle: "Selection summary code",
+      copyLabel: "Copy code",
+      copyDone: "Copied. This page does not send the code automatically.",
+      copyFail: "Automatic copy did not work. Select the code and copy it manually.",
+      codeNotice: "This code is a summary of your selections, not a quote, contract, or proof of eligibility. It is shared only if you send it yourself through a separate channel; this page does not send it automatically.",
+      checksumNote: "The two-character checksum at the end is for typo detection only, not authentication or a security signature.",
       dup: "These selections already produced a result. The same result is shown again and no new record was created.",
       scriptFail: "The pre-check script did not load, so no result can be calculated. This page accepts no payment or original documents; reload and try again."
     }
@@ -225,7 +239,11 @@
 
   if (!R) {
     resultSection.hidden = false;
-    mount.innerHTML = '<div class="result-card c"><p class="result-tag">' + (lang === "ko" ? "오류" : "Error") + "</p><p>" + RESULT_COPY[lang].scriptFail + "</p></div>";
+    mount.textContent = "";
+    var failCard = el("div", { class: "result-card c" });
+    failCard.appendChild(el("p", { class: "result-tag", text: lang === "ko" ? "오류" : "Error" }));
+    failCard.appendChild(el("p", { text: RESULT_COPY[lang].scriptFail }));
+    mount.appendChild(failCard);
     return;
   }
 
@@ -255,7 +273,7 @@
 
   function clearErrors() {
     summary.hidden = true;
-    errorList.innerHTML = "";
+    errorList.textContent = "";
     R.FIELDS.forEach(function (field) {
       var box = document.getElementById("fs-" + field);
       var msg = document.getElementById("err-" + field);
@@ -268,7 +286,7 @@
   }
 
   function showErrors(errors) {
-    errorList.innerHTML = "";
+    errorList.textContent = "";
     var firstField = null;
     errors.forEach(function (err) {
       var field = err.field;
@@ -331,15 +349,18 @@
   function renderResult(out) {
     var copy = RESULT_COPY[lang];
     var key = out.route === "eligible_candidate" ? "a" : out.route === "need_info" ? "b" : "c";
+    /* Derived pilot quote eligibility: only route A with one document. A with
+       two or more keeps route A but shows no cost figure and no quote CTA. */
+    var eligible = key === "a" && out.selections.document_count === "one";
     var card = el("div", { class: ["result-card", key].join(" ") });
 
     card.appendChild(el("p", { class: "result-tag", text: copy[key].tag }));
     var h2 = el("h2", { text: copy[key].title, tabindex: "-1" });
     card.appendChild(h2);
     card.appendChild(el("p", { class: "result-warning", text: copy.common }));
-    card.appendChild(el("p", { text: copy[key].body }));
+    card.appendChild(el("p", { text: key === "a" && !eligible ? copy.a.boundaryBody : copy[key].body }));
 
-    if (key === "a" && out.price_display) {
+    if (eligible && out.price_display) {
       var table = el("table", { class: "price-table" });
       table.appendChild(el("caption", { text: copy.priceCaption }));
       var tbody = el("tbody");
@@ -368,6 +389,54 @@
     card.appendChild(el("h3", { text: copy.selectionsTitle }));
     card.appendChild(renderSelections(out.selections));
 
+    var code = R.encodeSelections(out.selections);
+    if (code) {
+      var codeBox = el("div", { class: "case-code-box" });
+      codeBox.appendChild(el("h3", { text: copy.codeTitle }));
+      var codeEl = el("code", { class: "case-code", "data-case-code": "" });
+      codeBox.appendChild(codeEl);
+      var copyBtn = el("button", { type: "button", class: "button secondary copy-code", "data-copy-code": "" });
+      copyBtn.appendChild(document.createTextNode(copy.copyLabel));
+      copyBtn.disabled = true;
+      codeBox.appendChild(copyBtn);
+      var copyStatus = el("p", { class: "fineprint", "data-copy-status": "", role: "status" });
+      codeBox.appendChild(copyStatus);
+      codeBox.appendChild(el("p", { class: "case-code-notice", text: copy.codeNotice }));
+      codeBox.appendChild(el("p", { class: "fineprint", text: copy.checksumNote }));
+      /* The code is displayed with textContent only; copying is enabled only
+         after the code exists and happens only on this button click. */
+      codeEl.textContent = code;
+      copyBtn.disabled = false;
+      copyBtn.addEventListener("click", function () {
+        var manualCopy = function () {
+          try {
+            var range = document.createRange();
+            range.selectNodeContents(codeEl);
+            var sel = window.getSelection();
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+          } catch (e) {
+            /* manual selection is a best-effort fallback */
+          }
+          copyStatus.textContent = copy.copyFail;
+        };
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            navigator.clipboard.writeText(code).then(function () {
+              copyStatus.textContent = copy.copyDone;
+            }, manualCopy);
+          } else {
+            manualCopy();
+          }
+        } catch (e) {
+          manualCopy();
+        }
+      });
+      card.appendChild(codeBox);
+    }
+
     var actions = el("div", { class: "result-actions" });
     var review = el("button", { type: "button", class: "button secondary", text: copy[key].review });
     review.addEventListener("click", function () {
@@ -379,10 +448,16 @@
 
     if (out.quote_cta) card.appendChild(el("p", { class: "result-note", text: copy.a.quoteClosed }));
 
-    mount.innerHTML = "";
+    mount.textContent = "";
     mount.appendChild(card);
     resultSection.hidden = false;
     h2.focus();
+  }
+
+  function resetResult() {
+    if (resultSection.hidden && !mount.firstChild) return;
+    mount.textContent = "";
+    resultSection.hidden = true;
   }
 
   form.addEventListener("submit", function (event) {
@@ -392,6 +467,7 @@
     var data = selectedValues();
     var check = R.validate(data);
     if (!check.ok) {
+      resetResult();
       showErrors(check.errors);
       return;
     }
@@ -400,6 +476,7 @@
     try {
       out = R.classify(data);
     } catch (e) {
+      resetResult();
       showErrors((e && e.errors) || [{ field: "*", code: "invalid_payload" }]);
       return;
     }
@@ -417,6 +494,8 @@
   });
 
   form.addEventListener("change", function () {
+    /* Any selection change clears the previous code, cost table and CTA at once. */
+    resetResult();
     var data = selectedValues();
     if (!summary.hidden && R.validate(data).ok) clearErrors();
   });

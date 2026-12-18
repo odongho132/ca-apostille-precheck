@@ -165,6 +165,8 @@ with sync_playwright() as p:
         """() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle + ' ' + s.outlineWidth; }"""
     )
     check("keyboard: focus ring visible on the submit button", "solid" in focus_style or "auto" in focus_style, focus_style)
+    net_after_submit = []
+    pg.on("request", lambda r: net_after_submit.append(r.url) if r.url.startswith("http") else None)
     pg.keyboard.press("Enter")
     pg.wait_for_timeout(150)
     card = pg.query_selector("#result .result-card")
@@ -184,10 +186,73 @@ with sync_playwright() as p:
         "result: no contact-collection promise",
         pg.evaluate("!/연락처를 별도 단계에서 받습니다/.test(document.querySelector('#result').innerText)"),
     )
+    check(
+        "result: case code vector AP1A000000-CZ rendered as text",
+        pg.evaluate("document.querySelector('#result [data-case-code]') && document.querySelector('#result [data-case-code]').textContent") == "AP1A000000-CZ",
+        pg.evaluate("document.querySelector('#result [data-case-code]') && document.querySelector('#result [data-case-code]').textContent"),
+    )
+    check(
+        "result: cost table uses pilot one-document wording",
+        pg.evaluate("(() => { const t = document.querySelector('#result .price-table'); return !!t && t.innerText.includes('$69 (파일럿 1건 기준) — 총액이 아닙니다') && t.innerText.includes('$20 (파일럿 1건 기준, 별도)'); })()"),
+        pg.evaluate("document.querySelector('#result .price-table') ? document.querySelector('#result .price-table').innerText.slice(0, 160) : null"),
+    )
+    check(
+        "result: no network request on submit",
+        len(net_after_submit) == 0,
+        net_after_submit,
+    )
+    check(
+        "result: nothing stored (localStorage / sessionStorage / cookie)",
+        pg.evaluate("localStorage.length === 0 && sessionStorage.length === 0 && document.cookie === ''"),
+        pg.evaluate("({ local: localStorage.length, session: sessionStorage.length, cookie: document.cookie })"),
+    )
     check("320px after result: no horizontal scroll", not overflow(pg), pg.evaluate("document.documentElement.scrollWidth"))
     shot = os.path.join(SHOTS, "ko-320-result-a.png")
     pg.screenshot(path=shot, full_page=True)
     report["shots"].append(shot)
+    ctx.close()
+
+    # A+two_or_more: route A stays, but no cost figure or quote CTA inside the panel,
+    # the boundary sentence is shown, the summary code is still generated, and a
+    # selection change clears the panel at once.
+    ctx_a2, pg_a2, errs_a2 = boot(b, "index.html", 390, 844)
+    select(pg_a2, {
+        "issuer": "ca_state",
+        "document_form": "certified_copy",
+        "receiving_requirement_confirmed": "yes",
+        "document_count": "two_or_more",
+        "deadline_urgency": "standard",
+        "extra_services_needed": "none",
+        "language": "ko",
+    })
+    pg_a2.click("#submit-btn")
+    pg_a2.wait_for_timeout(150)
+    check(
+        "A+two: card stays route A with no price table and no $ in the result panel",
+        pg_a2.evaluate("(() => { const p = document.getElementById('result'); const c = p.querySelector('.result-card'); return !!c && c.classList.contains('a') && !p.querySelector('.price-table') && !p.innerText.includes('$'); })()"),
+        pg_a2.evaluate("document.getElementById('result').innerText.slice(0, 200)"),
+    )
+    check(
+        "A+two: boundary sentence verbatim",
+        pg_a2.evaluate("document.getElementById('result').innerText.replace(/\\s+/g, ' ').includes('파일럿은 서류 1건 기준입니다. 복수 문서는 별도 확인 후 가능 여부를 안내합니다. 이 결과만으로 견적·계약이 성립하지 않습니다.')"),
+    )
+    check(
+        "A+two: summary code vector AP1A000100-D5 shown",
+        pg_a2.evaluate("document.querySelector('#result [data-case-code]') && document.querySelector('#result [data-case-code]').textContent") == "AP1A000100-D5",
+        pg_a2.evaluate("document.querySelector('#result [data-case-code]') && document.querySelector('#result [data-case-code]').textContent"),
+    )
+    check("A+two: console clean", len(errs_a2) == 0, errs_a2)
+    shot = os.path.join(SHOTS, "ko-390-result-a-two.png")
+    pg_a2.screenshot(path=shot, full_page=True)
+    report["shots"].append(shot)
+    pg_a2.check('input[name="document_count"][value="one"]', force=True)
+    pg_a2.wait_for_timeout(80)
+    check(
+        "A+two: selection change clears result panel and code immediately",
+        pg_a2.evaluate("document.getElementById('result').hidden && !document.querySelector('[data-case-code]') && document.getElementById('result').textContent.trim() === ''"),
+        pg_a2.evaluate("({\"hidden\": document.getElementById('result').hidden, \"text\": document.getElementById('result').textContent.trim().slice(0, 40)})"),
+    )
+    ctx_a2.close()
 
     # Error summary focus on a fresh page
     ctx2, pg2, errs2 = boot(b, "index.html", 1280, 900)

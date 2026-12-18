@@ -246,8 +246,10 @@ section("4. Submit flows (A / B / C and errors)");
     const flags = card ? card.querySelector(".flags") : null;
     ok(flags != null, "KO flags: flag block rendered");
     eq(flags ? flags.querySelectorAll("li").length : 0, 3, "KO flags: three flags listed");
-    ok(/자동 합산하지 않습니다/.test(card.textContent), "KO flags: multi-document note");
+    ok(/파일럿은 서류 1건 기준입니다\. 복수 문서는 별도 확인 후 가능 여부를 안내합니다\. 이 결과만으로 견적·계약이 성립하지 않습니다\./.test(card.textContent), "KO A+two: boundary copy verbatim");
     ok(/급행도 제공하지 않습니다/.test(card.textContent), "KO flags: urgent note");
+    eq(card.querySelector(".price-table"), null, "KO A+two: no price table");
+    ok(!/\$/.test(document.getElementById("result").textContent), "KO A+two: no cost figure anywhere in the result panel");
     window.close();
   }
 
@@ -474,6 +476,202 @@ section("7. Brand name is final everywhere (no working-title marks)");
   for (const f of shipped) {
     const text = fs.readFileSync(path.join(ROOT, f), "utf8");
     ok(!WORKING.test(text), `${f}: no working-title mark left`);
+  }
+}
+
+/* ================================================================
+   8. Cost table replacement wording (rows 610/622)
+   ================================================================ */
+section("8. Cost table pilot-one-document wording (KO/EN)");
+{
+  const expected = {
+    ko: ["$69 (파일럿 1건 기준) — 총액이 아닙니다", "$20 (파일럿 1건 기준, 별도)"],
+    en: ["$69 (pilot: one document) — not the total", "$20 (pilot: one document, separate)"]
+  };
+  for (const p of PAGES) {
+    const { document, window } = boot(p.file);
+    const fees = document.querySelector("#fees table").textContent.replace(/\s+/g, " ");
+    for (const line of expected[p.lang]) {
+      ok(fees.indexOf(line) !== -1, `${p.lang}: fees table carries "${line}"`);
+    }
+    const hero = document.querySelector(".price-note").textContent.replace(/\s+/g, " ");
+    ok(hero.indexOf("파일럿 1건 기준") !== -1 || hero.indexOf("pilot: one document") !== -1, `${p.lang}: hero price note names the one-document pilot`);
+    ok(!/\$20\s*\/\s*건|\bper document\b/i.test(document.body.textContent), `${p.lang}: no per-document unit wording left on the page`);
+    window.close();
+  }
+  const shipped = ["index.html", "en.html", "app.js", "routing.js", "style.css"];
+  const all = shipped.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+  for (const old of ["$69 — 총액이 아닙니다", "$20 / 건 (별도)", "$20/건", "$69 — not the total", "$20 per document (separate)", "$69 (총액 아님)", "$69 (not the total)"]) {
+    ok(all.indexOf(old) === -1, `old cost wording removed: ${old}`);
+  }
+  ok(all.indexOf("$69 (파일럿 1건 기준) — 총액이 아닙니다") !== -1, "KO replacement line present in shipped files");
+  ok(all.indexOf("$69 (pilot: one document) — not the total") !== -1, "EN replacement line present in shipped files");
+}
+
+/* ================================================================
+   9. Case code v3 in the result panel
+   ================================================================ */
+section("9. Case code v3 — display, language equality, reset, click-only copy");
+{
+  const A_ONE = { issuer: "ca_state", document_form: "certified_copy", receiving_requirement_confirmed: "yes", document_count: "one", deadline_urgency: "standard", extra_services_needed: "none" };
+  function fill(doc, values, language) {
+    for (const [f, v] of Object.entries(values)) pick(doc, f, v);
+    pick(doc, "language", language);
+  }
+
+  // Before any result: panel hidden, no code, no copy control.
+  {
+    const { document, window } = boot("index.html");
+    eq(document.getElementById("result").hidden, true, "initial: result panel hidden");
+    eq(document.querySelector("[data-case-code]"), null, "initial: no case code in DOM");
+    eq(document.querySelector("[data-copy-code]"), null, "initial: no copy button in DOM (nothing to copy before generation)");
+    window.close();
+  }
+
+  // KO A+one -> AP1A000000-CZ; EN same selections -> same code.
+  {
+    const ko = boot("index.html");
+    fill(ko.document, A_ONE, "ko");
+    submit(ko.document);
+    const codeEl = ko.document.querySelector("#result [data-case-code]");
+    ok(codeEl != null, "KO A+one: case code element rendered");
+    eq(codeEl ? codeEl.textContent : null, "AP1A000000-CZ", "KO A+one: vector AP1A000000-CZ");
+    eq(codeEl ? codeEl.innerHTML : null, "AP1A000000-CZ", "KO A+one: code shown via textContent only (no markup)");
+    const copyBtn = ko.document.querySelector("#result [data-copy-code]");
+    ok(copyBtn != null, "KO A+one: copy button present after code generation");
+    eq(copyBtn ? copyBtn.disabled : null, false, "KO A+one: copy button enabled once the code exists");
+    const resultText = ko.document.getElementById("result").textContent.replace(/\s+/g, " ");
+    ok(resultText.indexOf("이 코드는 선택 요약이며 견적·계약·권한 증명이 아닙니다. 별도 채널로 직접 보내실 때만 전달되며, 이 페이지는 자동으로 보내지 않습니다.") !== -1, "KO: code notice verbatim");
+    ok(resultText.indexOf("오타 감지용") !== -1, "KO: checksum is described as typo detection only");
+    ok(resultText.indexOf("인증이나 보안 서명이 아닙니다") !== -1, "KO: checksum is not described as authentication");
+    ko.window.close();
+
+    const en = boot("en.html");
+    fill(en.document, A_ONE, "en");
+    submit(en.document);
+    const enCode = en.document.querySelector("#result [data-case-code]");
+    eq(enCode ? enCode.textContent : null, "AP1A000000-CZ", "EN A+one: same selections give the same code as KO");
+    const enText = en.document.getElementById("result").textContent.replace(/\s+/g, " ");
+    ok(enText.indexOf("This code is a summary of your selections, not a quote, contract, or proof of eligibility. It is shared only if you send it yourself through a separate channel; this page does not send it automatically.") !== -1, "EN: code notice verbatim");
+    ok(enText.indexOf("typo detection only") !== -1 && enText.indexOf("not authentication or a security signature") !== -1, "EN: checksum is typo detection only, not authentication");
+    en.window.close();
+  }
+
+  // More vectors through the UI: A+two, B, C.
+  const UI_VECTORS = [
+    { name: "A+two_or_more", values: Object.assign({}, A_ONE, { document_count: "two_or_more" }), expected: "AP1A000100-D5", card: "a" },
+    { name: "B issuer unknown", values: Object.assign({}, A_ONE, { issuer: "unknown" }), expected: "AP1B500000-DG", card: "b" },
+    { name: "C federal", values: Object.assign({}, A_ONE, { issuer: "federal" }), expected: "AP1C200000-D9", card: "c" }
+  ];
+  for (const v of UI_VECTORS) {
+    const { document, window } = boot("index.html");
+    fill(document, v.values, "ko");
+    submit(document);
+    const codeEl = document.querySelector("#result [data-case-code]");
+    eq(codeEl ? codeEl.textContent : null, v.expected, `${v.name}: UI code`);
+    const card = document.querySelector("#result .result-card");
+    ok(card != null && card.classList.contains(v.card), `${v.name}: route card ${v.card}`);
+    window.close();
+  }
+
+  // Flow vector from the reference: C plain copy.
+  {
+    const { document, window } = boot("index.html");
+    fill(document, Object.assign({}, A_ONE, { document_form: "plain_copy", language: "ko" }), "ko");
+    submit(document);
+    eq(document.querySelector("#result [data-case-code]").textContent, "AP1C020000-DB", "C plain_copy: vector AP1C020000-DB");
+    window.close();
+  }
+
+  // Selection change clears the previous code, cost table and CTA immediately.
+  {
+    const { document, window } = boot("index.html");
+    fill(document, A_ONE, "ko");
+    submit(document);
+    ok(document.querySelector("#result [data-case-code]") != null, "reset: code exists before change");
+    pick(document, "document_count", "two_or_more");
+    eq(document.getElementById("result").hidden, true, "reset: result panel hidden immediately on selection change");
+    eq(document.getElementById("result").textContent.trim(), "", "reset: no code/cost/CTA residue in the panel");
+    eq(document.querySelector("#result [data-case-code]"), null, "reset: code element removed");
+    eq(document.querySelector("#result .price-table"), null, "reset: price table removed");
+    window.close();
+  }
+
+  // Copy is click-only: no clipboard call before the click, one on click.
+  {
+    const { document, window } = boot("index.html");
+    const calls = [];
+    Object.defineProperty(window.navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: (value) => { calls.push(value); return Promise.resolve(); } }
+    });
+    fill(document, A_ONE, "ko");
+    submit(document);
+    eq(calls.length, 0, "copy: no clipboard call before the user clicks");
+    const copyBtn = document.querySelector("#result [data-copy-code]");
+    copyBtn.click();
+    eq(calls.length, 1, "copy: exactly one clipboard call on click");
+    eq(calls[0], "AP1A000000-CZ", "copy: clipboard receives the displayed code");
+    window.close();
+  }
+
+  // Without clipboard API the handler falls back to manual selection copy, no throw.
+  {
+    const { document, window } = boot("index.html");
+    Object.defineProperty(window.navigator, "clipboard", { configurable: true, value: undefined });
+    fill(document, A_ONE, "ko");
+    submit(document);
+    const copyBtn = document.querySelector("#result [data-copy-code]");
+    let threw = false;
+    try { copyBtn.click(); } catch (e) { threw = true; }
+    eq(threw, false, "copy fallback: click does not throw without clipboard API");
+    ok(/자동 복사가 되지 않았습니다/.test(document.querySelector("#result [data-copy-status]").textContent), "copy fallback: manual copy instruction shown");
+    window.close();
+  }
+}
+
+/* ================================================================
+   10. Result panel DOM contract (#result / [data-result-panel])
+   ================================================================ */
+section("10. Result panel DOM contract — no cost or quote CTA when not pilot eligible");
+{
+  const BASE = { issuer: "ca_state", document_form: "certified_copy", receiving_requirement_confirmed: "yes", document_count: "one", deadline_urgency: "standard", extra_services_needed: "none" };
+  for (const p of PAGES) {
+    const cases = [
+      { name: "A+one", values: BASE, eligible: true, card: "a" },
+      { name: "A+two_or_more", values: Object.assign({}, BASE, { document_count: "two_or_more" }), eligible: false, card: "a" },
+      { name: "B", values: Object.assign({}, BASE, { issuer: "unknown" }), eligible: false, card: "b" },
+      { name: "C", values: Object.assign({}, BASE, { issuer: "federal" }), eligible: false, card: "c" }
+    ];
+    for (const c of cases) {
+      const { document, window } = boot(p.file);
+      const panel = document.getElementById("result");
+      ok(panel.hasAttribute("data-result-panel"), `${p.lang} ${c.name}: panel carries data-result-panel`);
+      for (const [f, v] of Object.entries(c.values)) pick(document, f, v);
+      pick(document, "language", p.lang);
+      submit(document);
+      const card = panel.querySelector(".result-card");
+      ok(card != null && card.classList.contains(c.card), `${p.lang} ${c.name}: card route class ${c.card}`);
+      const panelText = panel.textContent;
+      if (c.eligible) {
+        ok(panel.querySelector(".price-table") != null, `${p.lang} A+one: price table present in panel`);
+        ok(/\$69/.test(panelText) && /\$20/.test(panelText), `${p.lang} A+one: panel shows $69 and $20`);
+        ok(/견적 접수는 운영 준비가 끝나면 열립니다|Quote intake will open once operations are ready/.test(panelText), `${p.lang} A+one: closed quote sentence present`);
+      } else {
+        eq(panel.querySelector(".price-table"), null, `${p.lang} ${c.name}: no price table in panel`);
+        ok(!/\$/.test(panelText), `${p.lang} ${c.name}: no "$" anywhere in panel text`);
+        ok(!/견적 접수는 운영 준비가 끝나면 열립니다|Quote intake will open once operations are ready/.test(panelText), `${p.lang} ${c.name}: no quote CTA copy in panel`);
+        const codeEl = panel.querySelector("[data-case-code]");
+        ok(codeEl != null && /^AP1[ABC]\d{6}-[0-9A-Z]{2}$/.test(codeEl.textContent), `${p.lang} ${c.name}: summary code still generated and shown`);
+      }
+      if (c.name === "A+two_or_more") {
+        const boundary = p.lang === "ko"
+          ? "파일럿은 서류 1건 기준입니다. 복수 문서는 별도 확인 후 가능 여부를 안내합니다. 이 결과만으로 견적·계약이 성립하지 않습니다."
+          : "The pilot covers one document. Multiple documents require separate confirmation before any quote. This result is not a quote or contract.";
+        ok(panel.textContent.replace(/\s+/g, " ").indexOf(boundary) !== -1, `${p.lang} A+two: boundary sentence verbatim in panel`);
+      }
+      window.close();
+    }
   }
 }
 

@@ -280,6 +280,25 @@ noscript p { background: var(--gold-soft); border: 1px solid #e6d3ae; border-rad
 .summary-list dd { margin: 0 0 2px; }
 .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .result-note { font-size: 0.86rem; color: var(--muted); }
+.case-code-box { margin: 16px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: #f7faf8; }
+.case-code-box h3 { margin: 0 0 6px; font-size: 0.95rem; }
+.case-code {
+  display: inline-block;
+  max-width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  user-select: all;
+}
+.copy-code { margin: 8px 8px 8px 0; }
+.case-code-notice { font-size: 0.86rem; margin: 8px 0 4px; }
 
 /* ---------- privacy ---------- */
 .privacy { max-width: 52em; }
