@@ -113,11 +113,12 @@ for (const p of PAGES) {
   ok(document.querySelector("a.skip") != null, `${p.file}: skip link present`);
   const skipHref = document.querySelector("a.skip").getAttribute("href");
   ok(document.querySelector(skipHref) != null, `${p.file}: skip link target exists (${skipHref})`);
-  ok(document.querySelector('meta[name="robots"]') != null && /noindex/.test(document.querySelector('meta[name="robots"]').content), `${p.file}: noindex while unpublished`);
+  const robots = document.querySelector('meta[name="robots"]');
+  ok(robots != null && /^index,follow/.test(robots.content) && !/noindex|nofollow/.test(robots.content), `${p.file}: publicly indexable (no noindex/nofollow) after decision B`);
   const viewport = document.querySelector('meta[name="viewport"]').content;
   ok(!/maximum-scale|user-scalable=no/.test(viewport), `${p.file}: viewport does not block zoom`);
   const alt = document.querySelectorAll('link[rel="alternate"]');
-  eq(alt.length, 2, `${p.file}: hreflang alternates for both languages`);
+  eq(alt.length, 3, `${p.file}: hreflang alternates for both languages plus x-default`);
   window.close();
 }
 
@@ -672,6 +673,97 @@ section("10. Result panel DOM contract — no cost or quote CTA when not pilot e
       }
       window.close();
     }
+  }
+}
+
+/* ================================================================
+   11. Public release head and notices (decision B, Muse row 549)
+   ================================================================ */
+section("11. Public release — canonical, hreflang, social meta, public notices");
+{
+  const BASE = "https://odongho132.github.io/ca-apostille-precheck/";
+  const EXPECT = {
+    ko: {
+      self: BASE,
+      other: BASE + "en.html",
+      xDefault: BASE + "en.html",
+      locale: "ko_KR",
+      altLocale: "en_US",
+      closed: "견적·결제·원본 접수는 아직 열려 있지 않습니다.",
+      closedBar: "사전검토 안내 — 견적·결제·원본 접수는 아직 열려 있지 않습니다.",
+      internal: ["검토용 빌드", "미배포", "공개 전"]
+    },
+    en: {
+      self: BASE + "en.html",
+      other: BASE,
+      xDefault: BASE + "en.html",
+      locale: "en_US",
+      altLocale: "ko_KR",
+      closed: "Quotes, payment and original-document intake are not open yet.",
+      closedBar: "Pre-check — quotes, payment and original-document intake are not open yet.",
+      internal: ["Review build", "unpublished", "not published", "pre-publication"]
+    }
+  };
+  for (const p of PAGES) {
+    const c = EXPECT[p.lang];
+    const { document, window } = boot(p.file);
+    const robots = document.querySelector('meta[name="robots"]');
+    ok(robots != null && !/noindex/i.test(robots.content), `${p.lang}: robots meta carries no noindex`);
+    ok(robots != null && /index,follow/.test(robots.content), `${p.lang}: robots meta allows indexing (index,follow)`);
+    eq(document.querySelectorAll('link[rel="canonical"]').length, 1, `${p.lang}: exactly one canonical link`);
+    eq((document.querySelector('link[rel="canonical"]') || {}).href, c.self, `${p.lang}: canonical is the absolute self URL`);
+    const alts = Array.from(document.querySelectorAll('link[rel="alternate"][hreflang]'));
+    eq(alts.length, 3, `${p.lang}: three hreflang links (ko, en, x-default)`);
+    const byLang = Object.fromEntries(alts.map((l) => [l.getAttribute("hreflang"), l.getAttribute("href")]));
+    eq(byLang.ko, BASE, `${p.lang}: hreflang ko points at the KO absolute URL`);
+    eq(byLang.en, BASE + "en.html", `${p.lang}: hreflang en points at the EN absolute URL`);
+    eq(byLang["x-default"], c.xDefault, `${p.lang}: hreflang x-default is the EN absolute URL`);
+    ok(alts.every((l) => /^https:\/\//.test(l.getAttribute("href"))), `${p.lang}: hreflang hrefs are absolute`);
+    eq(document.querySelector('meta[property="og:url"]').content, c.self, `${p.lang}: og:url matches canonical`);
+    eq(document.querySelector('meta[property="og:type"]').content, "website", `${p.lang}: og:type is website`);
+    eq(document.querySelector('meta[property="og:site_name"]').content, "Document Desk", `${p.lang}: og:site_name is Document Desk`);
+    eq(document.querySelector('meta[property="og:title"]').content, document.title, `${p.lang}: og:title matches <title>`);
+    eq(document.querySelector('meta[property="og:locale"]').content, c.locale, `${p.lang}: og:locale is ${c.locale}`);
+    eq(document.querySelector('meta[property="og:locale:alternate"]').content, c.altLocale, `${p.lang}: og:locale:alternate is ${c.altLocale}`);
+    eq(document.querySelector('meta[property="og:image"]').content, BASE + "og.png", `${p.lang}: og:image is the absolute share card URL`);
+    eq(document.querySelector('meta[name="twitter:card"]').content, "summary_large_image", `${p.lang}: twitter:card is summary_large_image`);
+    eq(document.querySelector('meta[name="twitter:title"]').content, document.title, `${p.lang}: twitter:title matches <title>`);
+    eq(document.querySelector('meta[name="twitter:image"]').content, BASE + "og.png", `${p.lang}: twitter:image is the absolute share card URL`);
+
+    const body = document.body.textContent.replace(/\s+/g, " ");
+    ok(body.indexOf(c.closedBar) !== -1, `${p.lang}: top notice states quotes, payment and originals are not open`);
+    ok(document.querySelector(".footer-legal").textContent.replace(/\s+/g, " ").indexOf(c.closed) !== -1, `${p.lang}: footer keeps the closed-intake notice`);
+    for (const t of c.internal) {
+      ok(body.indexOf(t) === -1, `${p.lang}: no internal pre-publication wording left (${t})`);
+    }
+    window.close();
+  }
+
+  // No payment / mailing path appears anywhere on the published pages.
+  for (const p of PAGES) {
+    const { document, window } = boot(p.file);
+    const hrefs = Array.from(document.querySelectorAll("a[href]")).map((a) => a.getAttribute("href"));
+    ok(hrefs.every((h) => !/gumroad|payhip|stripe|paypal|checkout|mailto:/i.test(h)), `${p.lang}: no payment or mail link on the page`);
+    ok(hrefs.every((h) => !/^https?:/i.test(h) || /^https:\/\/www\.sos\.ca\.gov\//.test(h)), `${p.lang}: the only external link is the official Secretary of State page`);
+    window.close();
+  }
+
+  // The share card exists and is 1200x630 PNG.
+  const ogPath = path.join(ROOT, "og.png");
+  ok(fs.existsSync(ogPath), "og.png exists in the published root");
+  if (fs.existsSync(ogPath)) {
+    const buf = fs.readFileSync(ogPath);
+    const w = buf.readUInt32BE(16);
+    const h = buf.readUInt32BE(20);
+    eq(w, 1200, "og.png width is 1200");
+    eq(h, 630, "og.png height is 630");
+  }
+
+  // Internal pre-publication wording is gone from every shipped file.
+  const shipped = ["index.html", "en.html", "app.js", "routing.js", "style.css"];
+  const all = shipped.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+  for (const t of ["검토용 빌드", "Review build", "noindex"]) {
+    ok(all.indexOf(t) === -1, `shipped files carry no "${t}"`);
   }
 }
 

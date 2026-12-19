@@ -7,7 +7,7 @@
 - **보류** — 공개 전 사람이 실제 기기에서 확인해야 함
 - **해당 없음** — 이번 산출물 범위 밖
 
-공개 판정: **2026-12-17 GitHub Pages 배포 완료(noindex·비연결 상태).** 자리표시자 3종(사업자명·지원 연락처·시행일)은 반영됐고, 2026-12-17에 교차검토 게이트(Muse+Gemini)와 실브라우저 QA(Pickle)도 닫혔다. 남은 것은 동호 폰(iOS Safari·Android Chrome) 실기기 1회 확인이며, 그 전에는 루트 사이트·`sitemap.xml`에 연결하지 않고 `noindex`를 유지한다.
+공개 판정: **2026-12-17 GitHub Pages 배포 완료 → 2026-12-19 결정 B로 공개 전환(noindex 해제·루트 사이트 연결).** 자리표시자 3종(사업자명·지원 연락처·시행일)은 반영됐고, 2026-12-17에 교차검토 게이트(Muse+Gemini)와 실브라우저 QA(Pickle)도 닫혔다. 2026-12-19 동호의 iOS Safari 실기기 확인(결정 A)과 "지금 공개하기" 선택(결정 B)으로 KO·EN의 `noindex, nofollow`를 해제하고 canonical·hreflang·OG/Twitter·`og.png`를 넣었으며 루트 랜딩·`sitemap.xml`·`llms.txt`에 연결했다. 결제·원본 접수(결정 C)는 계속 닫힘이다.
 
 ## 0. 2026-12-17 변경 — 무수집 정적 공개용 교체문(498행)과 실브라우저 QA
 
@@ -141,11 +141,12 @@
 - 거부: 필수 7항목 각각 누락, enum 밖 값 8종(`issuer=california` 포함), 금지 필드 12종(이름·이메일·전화·주소·문서 이미지·ID·여권번호·결제·자유입력) 전부 저장 없이 거부.
 - 출력 계약: `quote_cta`는 A에서만 true, `price_display`는 A만, `postage`·`total`은 항상 null, B/C는 `price_display=null`. `quote_cta`는 이제 "견적 미개설 안내 문장"을 띄우는 스위치로 쓰인다.
 
-## 8. 아직 남은 일 (공개 후)
+## 8. 공개 후 남은 일 (공개 후)
 
-1. iOS Safari·Android Chrome 실기기에서 제출·오류·결과 화면 1회 확인(§5 보류) — 배포 URL <https://odongho132.github.io/ca-apostille-precheck/>.
-2. 실기기 확인 뒤 루트 사이트(`odongho132.github.io`)·`sitemap.xml` 연결과 `noindex` 해제 여부 결정. 결제·수집 활성화는 이번 작업에서도 하지 않았다.
+1. iOS Safari·Android Chrome 실기기에서 제출·오류·결과 화면 1회 확인(§5 보류) — 2026-12-19 동호 iOS Safari에서 tel 링크·케이스 코드 복사 정상 확인(결정 A). Android Chrome은 미확인.
+2. ~~실기기 확인 뒤 루트 사이트·`sitemap.xml` 연결과 `noindex` 해제 여부 결정~~ → 2026-12-19 결정 B 실행(§10). 결제·수집 활성화는 이번 작업에서도 하지 않았다.
 3. 운영 준비가 끝나면 견적 접수 경로를 열고, 그때 지원 연락처(현재 이메일 + 휴대폰) 처리 방식을 다시 정한다.
+4. Google Search Console·Bing Webmaster Tools에 KO·EN 색인 요청.
 
 ## 9. 2026-12-18 v3 무전송 케이스 코드·4열 운영판 구현 패킷 (624행 5단계)
 
@@ -157,3 +158,21 @@
 | ④ 정적 감사 4종 | 통과 | KO/EN 각각 네트워크(fetch/XHR/sendBeacon/WebSocket/EventSource) 0, storage(localStorage/sessionStorage/indexedDB/document.cookie) 0, 로그·분석 인자(selections/case_code/caseCode/decode() 0, 클릭 핸들러 밖 clipboard.writeText 0, innerHTML 코드·선택값 0 (`static-audit.mjs`, `static-audit-2026-12-18.json`) |
 | ⑤ 공유 파일럿 운영판 4열 축소 | 통과(합성 연습 후 빈 상태) | 탭 1 헤더 `case_id | route | state | transition_at` 4열, `route` A/B/C·`state` received/needs_info/quote_drafted/out_of_scope 유효성 검사. `case_code`·해시·매핑 저장 없음. 합성 벡터로 등록·전이 연습 후 합성 행 삭제, 실제 데이터 0건(게이트 닫힘) |
 | 게이트 | 닫힘 유지 | 결제·원본 접수·자동 전송 없음. `noindex, nofollow` 유지, 루트 사이트·sitemap 미연결 유지 |
+
+## 10. 2026-12-19 결정 B — noindex 해제 및 루트 사이트 연결 (549행 체크리스트)
+
+| 항목 | 결과 | 근거 |
+| --- | --- | --- |
+| ① KO·EN `noindex` 메타 제거 | 통과 | 두 페이지 모두 `<meta name="robots" content="index,follow,max-image-preview:large">`. 라이브 소스에 `noindex` 0건 확인(`page-test.mjs` §1·§11) |
+| ② 색인 대상 문구 점검 | 통과 | `검토용 빌드`/`Review build` 내부 표기 제거 → `사전검토 안내 — 견적·결제·원본 접수는 아직 열려 있지 않습니다.` / `Pre-check — quotes, payment and original-document intake are not open yet.` 결제·원본 미접수, `$69 (파일럿 1건 기준) — 총액이 아닙니다`, 민간·정부 기관 아님·보장 없음, 사전검토=계약·위임 아님 고지 그대로 (§3·§6·§8·§11) |
+| ③ canonical·hreflang·title/description 정합 | 통과 | canonical 자기 절대 URL(KO `/ca-apostille-precheck/`, EN `/ca-apostille-precheck/en.html`), hreflang 절대경로 ko·en·x-default(EN), OG/Twitter 메타 + `og.png` 1200×630. title·description 한/영 대응 확인 (§11) |
+| ④ sitemap·llms 포함(루트 연결과 함께) | 통과 | 루트 `sitemap.xml`에 KO·EN 두 URL 추가(lastmod 2026-12-19, 8 URL), 루트 `llms.txt` Tools 항목에 미접수·총액 아님 고지와 함께 추가, 루트 랜딩 Tools 카드·JSON-LD owns 연결, `robots.txt`에 아포스티유 Disallow 없음 |
+| ⑤ 결정 C 닫힘 유지 | 통과 | 결제 링크·원본 발송 안내·연락처 수집 새로 생김 0건 (§3·§11, static-audit 4종 0건) |
+| 사후 검증 5기준 | 통과 | ①라이브 KO·EN `noindex` 0건 ②`Document Desk`·임시 표기 0건 ③연락처·개인정보 고지·총액 아님·미접수 고지 유지 ④루트 연결(카드·sitemap 8 URL·llms 항목) ⑤결제 링크·원본 발송 안내 신규 0건 |
+
+자동 테스트(2026-12-19 재실행, 로컬 빌드)
+- `routing-test.mjs` **5,669/5,669**
+- `page-test.mjs` **533/533** (474 → 533: §11 공개 메타·공지·링크 단언 추가)
+- `contrast-check.py` **26/26**
+- `qa-browser.py` **48/48** — 로컬 headless Chromium, 콘솔 오류 0
+- `static-audit.mjs` **통과** — KO/EN 네트워크·storage·로그 인자·clipboard 0건
